@@ -315,6 +315,15 @@ int mlir::JitRunnerMain(int argc, char **argv, const DialectRegistry &registry,
   llvm::cl::ParseCommandLineOptions(argc, argv, "MLIR CPU execution driver\n");
 
   if (options.hostSupportsJit) {
+// JIT is _supposed_ to be supported on RISC-V
+// MLIR is still using 'RuntimeDyld' until it is migrated to JITLink,
+// use this temporary workaround:
+// See: https://github.com/llvm/llvm-project/issues/162656 and
+// https://github.com/llvm/llvm-project/issues/170647
+#ifdef __riscv
+    llvm::outs() << "false\n";
+    return 0;
+#endif
     auto j = llvm::orc::LLJITBuilder().create();
     if (j)
       llvm::outs() << "true\n";
